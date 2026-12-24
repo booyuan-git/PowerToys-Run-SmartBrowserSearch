@@ -40,7 +40,7 @@ jobs:
           dotnet publish src/Community.PowerToys.Run.Plugin.SmartBrowserSearch/Community.PowerToys.Run.Plugin.SmartBrowserSearch.csproj `
             -c Release -p:Platform=${{ matrix.platform }} -o $out
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          # Explicitly strip PowerToys host DLLs so the plugin binds to the user's installed PowerToys version
+          # Recursively strip PowerToys host DLLs (including under runtimes/*/lib) so the plugin binds to the installed PowerToys version
           $hostPatterns = @(
             "Wox.Plugin.*",
             "Wox.Infrastructure.*",
@@ -51,13 +51,15 @@ jobs:
             "WinRT.Runtime.*",
             "*.pdb"
           )
-          foreach ($pattern in $hostPatterns) {
-            Remove-Item "$out/$pattern" -Force -ErrorAction SilentlyContinue
-          }
+          Get-ChildItem $out -Recurse -File | Where-Object {
+            $name = $_.Name
+            $hostPatterns | Where-Object { $name -like $_ }
+          } | Remove-Item -Force
           # Keep only the native SQLite runtime matching the target Windows architecture
           $keepRid = "win-$("${{ matrix.platform }}".ToLower())"
           if (Test-Path "$out/runtimes") {
             Get-ChildItem "$out/runtimes" -Directory | Where-Object { $_.Name -ne $keepRid } | Remove-Item -Recurse -Force
+            Remove-Item "$out/runtimes/$keepRid/lib" -Recurse -Force -ErrorAction SilentlyContinue
           }
           # Package ready-to-install zip
           $version = (Get-Content src/Community.PowerToys.Run.Plugin.SmartBrowserSearch/plugin.json | ConvertFrom-Json).Version

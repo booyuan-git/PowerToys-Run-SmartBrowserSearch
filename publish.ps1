@@ -26,12 +26,14 @@ $hostPatterns = @(
     "WinRT.Runtime.*",
     "*.pdb"
 )
-foreach ($pattern in $hostPatterns) {
-    Remove-Item "$out\$pattern" -Force -ErrorAction SilentlyContinue
-}
+Get-ChildItem $out -Recurse -File | Where-Object {
+    $name = $_.Name
+    $hostPatterns | Where-Object { $name -like $_ }
+} | Remove-Item -Force
 $keepRid = "win-$($Platform.ToLower())"
 if (Test-Path "$out\runtimes") {
     Get-ChildItem "$out\runtimes" -Directory | Where-Object { $_.Name -ne $keepRid } | Remove-Item -Recurse -Force
+    Remove-Item "$out\runtimes\$keepRid\lib" -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 if (-not $SkipRestart) {
