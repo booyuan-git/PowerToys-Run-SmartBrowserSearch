@@ -10,10 +10,10 @@
   <Identity
     Name="SmartBrowserSearch.CmdPal"
     Publisher="CN=booyuan-git"
-    Version="1.1.2.0" />
+    Version="1.1.3.0" />
 
   <Properties>
-    <DisplayName>Smart Browser Search</DisplayName>
+    <DisplayName>Smart Browser Search for CmdPal</DisplayName>
     <PublisherDisplayName>booyuan</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -33,7 +33,7 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="Smart Browser Search"
+        DisplayName="Smart Browser Search for CmdPal"
         Description="Search Chromium browser history and bookmarks with Omnibox-style ranking, URL deduplication, and offline favicons."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -53,7 +53,7 @@
           <uap3:AppExtension Name="com.microsoft.commandpalette"
             Id="SmartBrowserSearch"
             PublicFolder="Public"
-            DisplayName="Smart Browser Search"
+            DisplayName="Smart Browser Search for CmdPal"
             Description="Search Chromium browser history and bookmarks with Omnibox-style ranking, URL deduplication, and offline favicons.">
             <uap3:Properties>
               <CmdPalProvider>
