@@ -17,6 +17,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Using Include="System.IO" />
     <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="0.97.0" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.0" />
     <!-- Compile Core sources directly into the plugin DLL so PowerToys Run never fails to resolve a sibling project assembly -->
