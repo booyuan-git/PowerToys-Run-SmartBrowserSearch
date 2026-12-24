@@ -1,0 +1,17 @@
+# Build outputs
+bin/
+obj/
+PublishOutput/
+*.user
+*.suo
+*.cache
+.vs/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local PowerToys DLLs if placed manually
+libs/

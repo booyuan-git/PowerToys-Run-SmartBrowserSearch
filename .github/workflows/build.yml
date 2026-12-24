@@ -1,0 +1,55 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+      - name: Restore & Test Core
+        run: dotnet test tests/SmartBrowserSearch.Core.Tests/SmartBrowserSearch.Core.Tests.csproj -c Release --verbosity normal
+
+  build-plugin:
+    needs: test-core
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        platform: [ x64, ARM64 ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+      - name: Build and Publish Plugin (${{ matrix.platform }})
+        shell: pwsh
+        run: |
+          $out = "./publish/${{ matrix.platform }}/SmartBrowserSearch"
+          dotnet publish src/Community.PowerToys.Run.Plugin.SmartBrowserSearch/Community.PowerToys.Run.Plugin.SmartBrowserSearch.csproj `
+            -c Release -p:Platform=${{ matrix.platform }} -o $out
+          # Remove Windows SDK projection DLLs provided by host PowerToys if emitted
+          Remove-Item "$out/Microsoft.Windows.SDK.NET.dll" -ErrorAction SilentlyContinue
+          Remove-Item "$out/WinRT.Runtime.dll" -ErrorAction SilentlyContinue
+          # Package ready-to-install zip
+          $version = (Get-Content src/Community.PowerToys.Run.Plugin.SmartBrowserSearch/plugin.json | ConvertFrom-Json).Version
+          $zipName = "SmartBrowserSearch-$version-${{ matrix.platform }}.zip"
+          Compress-Archive -Path $out -DestinationPath "./$zipName" -Force
+          Write-Host "Packaged $zipName"
+
+      - name: Upload Artifact (${{ matrix.platform }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartBrowserSearch-${{ matrix.platform }}
+          path: SmartBrowserSearch-*-${{ matrix.platform }}.zip

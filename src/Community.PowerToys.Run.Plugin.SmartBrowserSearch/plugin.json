@@ -1,0 +1,13 @@
+{
+  "ID": "4F8A9C2E7B1D4E3FA0C68D2E5B7A193C",
+  "ActionKeyword": "bs",
+  "IsGlobal": true,
+  "Name": "Smart Browser Search",
+  "Author": "booyuan-git",
+  "Version": "1.0.0",
+  "Language": "csharp",
+  "Website": "https://github.com/booyuan-git/PowerToys-Run-SmartBrowserSearch",
+  "ExecuteFileName": "Community.PowerToys.Run.Plugin.SmartBrowserSearch.dll",
+  "IcoPathDark": "Images\\SmartBrowserSearch.dark.png",
+  "IcoPathLight": "Images\\SmartBrowserSearch.light.png"
+}
