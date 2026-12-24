@@ -17,7 +17,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="0.97.0" PrivateAssets="all" ExcludeAssets="runtime;contentFiles;analyzers;buildTransitive" />
+    <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="0.97.0" />
     <ProjectReference Include="..\SmartBrowserSearch.Core\SmartBrowserSearch.Core.csproj" />
   </ItemGroup>
 
