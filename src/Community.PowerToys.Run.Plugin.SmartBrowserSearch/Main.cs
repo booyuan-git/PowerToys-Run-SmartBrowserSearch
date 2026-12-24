@@ -131,7 +131,7 @@ public sealed class Main : IPlugin, ISettingProvider, IContextMenu, IReloadable
 
     public void UpdateSettings(PowerLauncherPluginSettings settings)
     {
-        IReadOnlyCollection<PluginAdditionalOption> opts = settings?.AdditionalOptions ?? [];
+        List<PluginAdditionalOption> opts = settings?.AdditionalOptions?.ToList() ?? [];
 
         _options = new SearchOptions
         {

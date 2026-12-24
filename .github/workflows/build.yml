@@ -39,6 +39,7 @@ jobs:
           $out = "./publish/${{ matrix.platform }}/SmartBrowserSearch"
           dotnet publish src/Community.PowerToys.Run.Plugin.SmartBrowserSearch/Community.PowerToys.Run.Plugin.SmartBrowserSearch.csproj `
             -c Release -p:Platform=${{ matrix.platform }} -o $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # Remove Windows SDK projection DLLs provided by host PowerToys if emitted
           Remove-Item "$out/Microsoft.Windows.SDK.NET.dll" -ErrorAction SilentlyContinue
           Remove-Item "$out/WinRT.Runtime.dll" -ErrorAction SilentlyContinue
