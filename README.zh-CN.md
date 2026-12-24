@@ -97,3 +97,7 @@ scripts/
 # 运行跨平台核心库单元测试
 dotnet test tests/SmartBrowserSearch.Core.Tests/SmartBrowserSearch.Core.Tests.csproj -c Release
 ```
+
+## 开源协议
+
+[MIT](LICENSE) © booyuan

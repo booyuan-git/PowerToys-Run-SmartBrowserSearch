@@ -97,3 +97,7 @@ Requires the .NET 8 SDK (core tests), .NET 9 SDK (PowerToys Run plugin), and .NE
 # Run cross-platform core unit tests
 dotnet test tests/SmartBrowserSearch.Core.Tests/SmartBrowserSearch.Core.Tests.csproj -c Release
 ```
+
+## License
+
+[MIT](LICENSE) © booyuan
