@@ -7,17 +7,17 @@ namespace SmartBrowserSearch.CmdPal;
 
 internal sealed partial class SmartBrowserSearchPage : DynamicListPage
 {
-    private static readonly IconInfo DefaultGlobeIcon = new("\uE774");
+    private static readonly IconInfo DefaultAppIcon = IconHelpers.FromRelativePath("Assets\\SmartBrowserSearch.png");
     private static readonly IconInfo RefreshIcon = new("\uE72C");
 
     private string _currentQuery = string.Empty;
 
     public SmartBrowserSearchPage()
     {
-        Icon = DefaultGlobeIcon;
-        Title = "Smart Browser Search";
-        Name = "Open";
-        PlaceholderText = "Search browser history and bookmarks...";
+        Icon = DefaultAppIcon;
+        Title = Localization.ExtensionName;
+        Name = Localization.OpenActionName;
+        PlaceholderText = Localization.SearchPlaceholder;
         ShowDetails = false;
     }
 
@@ -45,14 +45,14 @@ internal sealed partial class SmartBrowserSearchPage : DynamicListPage
                 RaiseItemsChanged();
             })
             {
-                Name = "Reload browser data",
+                Name = Localization.ReloadName,
                 Result = CommandResult.KeepOpen()
             })
             {
-                Title = "Reload browser history & bookmarks",
+                Title = Localization.ReloadTitle,
                 Subtitle = BrowserSearchService.Instance.ActiveBrowserName is { Length: > 0 } name
-                    ? $"Source: {name}"
-                    : "Rescan installed Chromium browsers",
+                    ? Localization.ReloadSubtitleSource(name)
+                    : Localization.ReloadSubtitleRescan,
                 Icon = RefreshIcon
             });
         }
@@ -68,7 +68,7 @@ internal sealed partial class SmartBrowserSearchPage : DynamicListPage
         List<Tag> tags = [];
         if (entry.IsBookmark)
         {
-            tags.Add(new Tag(string.IsNullOrWhiteSpace(entry.BookmarkFolder) ? "Bookmark" : entry.BookmarkFolder));
+            tags.Add(new Tag(string.IsNullOrWhiteSpace(entry.BookmarkFolder) ? Localization.BookmarkTag : entry.BookmarkFolder));
         }
 
         if (entry.VisitCount > 0)
@@ -76,22 +76,22 @@ internal sealed partial class SmartBrowserSearchPage : DynamicListPage
             tags.Add(new Tag($"{entry.VisitCount}x"));
         }
 
-        return new ListItem(new OpenUrlCommand(entry.Url))
+        return new ListItem(new OpenUrlCommand(entry.Url) { Name = Localization.OpenUrlActionName })
         {
             Title = title,
             Subtitle = entry.Url,
-            Icon = favicon is not null ? new IconInfo(favicon) : DefaultGlobeIcon,
+            Icon = favicon is not null ? new IconInfo(favicon) : DefaultAppIcon,
             Tags = tags.ToArray(),
             MoreCommands =
             [
                 new CommandContextItem(new CopyTextCommand(entry.Url))
                 {
-                    Title = "Copy URL",
+                    Title = Localization.CopyUrl,
                     RequestedShortcut = KeyChordHelpers.FromModifiers(ctrl: true, vkey: VirtualKey.C)
                 },
                 new CommandContextItem(new CopyTextCommand($"[{title}]({entry.Url})"))
                 {
-                    Title = "Copy as Markdown Link",
+                    Title = Localization.CopyMarkdown,
                     RequestedShortcut = KeyChordHelpers.FromModifiers(ctrl: true, vkey: VirtualKey.M)
                 }
             ]

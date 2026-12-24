@@ -5,14 +5,14 @@ namespace SmartBrowserSearch.CmdPal;
 
 internal sealed partial class SmartBrowserSearchFallbackItem : FallbackCommandItem
 {
-    private static readonly IconInfo DefaultGlobeIcon = new("\uE774");
+    private static readonly IconInfo DefaultAppIcon = IconHelpers.FromRelativePath("Assets\\SmartBrowserSearch.png");
 
     public SmartBrowserSearchFallbackItem()
-        : base("Smart Browser Search", "com.booyuangit.smartbrowsersearch.fallback")
+        : base(Localization.ExtensionName, "com.booyuangit.smartbrowsersearch.fallback")
     {
         Title = string.Empty;
         Subtitle = string.Empty;
-        Icon = DefaultGlobeIcon;
+        Icon = DefaultAppIcon;
     }
 
     public override void UpdateQuery(string query)
@@ -22,7 +22,7 @@ internal sealed partial class SmartBrowserSearchFallbackItem : FallbackCommandIt
             Command = new NoOpCommand();
             Title = string.Empty;
             Subtitle = string.Empty;
-            Icon = DefaultGlobeIcon;
+            Icon = DefaultAppIcon;
             MoreCommands = [];
             return;
         }
@@ -33,7 +33,7 @@ internal sealed partial class SmartBrowserSearchFallbackItem : FallbackCommandIt
             Command = new NoOpCommand();
             Title = string.Empty;
             Subtitle = string.Empty;
-            Icon = DefaultGlobeIcon;
+            Icon = DefaultAppIcon;
             MoreCommands = [];
             return;
         }
@@ -42,14 +42,14 @@ internal sealed partial class SmartBrowserSearchFallbackItem : FallbackCommandIt
         string title = string.IsNullOrWhiteSpace(top.Title) ? top.Url : top.Title;
         string? favicon = BrowserSearchService.Instance.ResolveFavicon(top.Url);
 
-        Command = new OpenUrlCommand(top.Url) { Name = "Open URL" };
+        Command = new OpenUrlCommand(top.Url) { Name = Localization.OpenUrlActionName };
         Title = title;
         Subtitle = top.VisitCount > 0 ? $"[{top.VisitCount}x] {top.Url}" : top.Url;
-        Icon = favicon is not null ? new IconInfo(favicon) : DefaultGlobeIcon;
+        Icon = favicon is not null ? new IconInfo(favicon) : DefaultAppIcon;
         MoreCommands =
         [
-            new CommandContextItem(new CopyTextCommand(top.Url)) { Title = "Copy URL" },
-            new CommandContextItem(new CopyTextCommand($"[{title}]({top.Url})")) { Title = "Copy as Markdown Link" }
+            new CommandContextItem(new CopyTextCommand(top.Url)) { Title = Localization.CopyUrl },
+            new CommandContextItem(new CopyTextCommand($"[{title}]({top.Url})")) { Title = Localization.CopyMarkdown }
         ];
     }
 }

@@ -10,15 +10,15 @@ public sealed partial class SmartBrowserSearchCommandsProvider : CommandProvider
 
     public SmartBrowserSearchCommandsProvider()
     {
-        DisplayName = "Smart Browser Search";
-        Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
+        DisplayName = Localization.ExtensionName;
+        Icon = IconHelpers.FromRelativePath("Assets\\SmartBrowserSearch.png");
 
         _topLevelCommands =
         [
             new CommandItem(new SmartBrowserSearchPage())
             {
-                Title = "Smart Browser Search",
-                Subtitle = "Search browser history and bookmarks with Omnibox ranking"
+                Title = Localization.ExtensionName,
+                Subtitle = Localization.ExtensionSubtitle
             }
         ];
 
