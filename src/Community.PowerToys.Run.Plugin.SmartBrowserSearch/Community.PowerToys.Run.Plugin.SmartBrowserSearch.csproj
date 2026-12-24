@@ -10,7 +10,7 @@
     <PlatformTarget>$(Platform)</PlatformTarget>
     <AssemblyName>Community.PowerToys.Run.Plugin.SmartBrowserSearch</AssemblyName>
     <RootNamespace>Community.PowerToys.Run.Plugin.SmartBrowserSearch</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.0.2</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <NoWarn>$(NoWarn);MSB3270</NoWarn>
@@ -18,7 +18,9 @@
 
   <ItemGroup>
     <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="0.97.0" />
-    <ProjectReference Include="..\SmartBrowserSearch.Core\SmartBrowserSearch.Core.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.0" />
+    <!-- Compile Core sources directly into the plugin DLL so PowerToys Run never fails to resolve a sibling project assembly -->
+    <Compile Include="..\SmartBrowserSearch.Core\**\*.cs" Exclude="..\SmartBrowserSearch.Core\obj\**;..\SmartBrowserSearch.Core\bin\**" LinkBase="Core" />
   </ItemGroup>
 
   <Target Name="RemoveHostAssemblies" AfterTargets="Build;Publish">
