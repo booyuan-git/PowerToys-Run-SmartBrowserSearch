@@ -10,7 +10,7 @@
     <PlatformTarget>$(Platform)</PlatformTarget>
     <AssemblyName>Community.PowerToys.Run.Plugin.SmartBrowserSearch</AssemblyName>
     <RootNamespace>Community.PowerToys.Run.Plugin.SmartBrowserSearch</RootNamespace>
-    <Version>1.0.2</Version>
+    <Version>1.1.0</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <NoWarn>$(NoWarn);MSB3270</NoWarn>

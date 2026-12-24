@@ -4,7 +4,7 @@
   "IsGlobal": true,
   "Name": "Smart Browser Search",
   "Author": "booyuan-git",
-  "Version": "1.0.2",
+  "Version": "1.1.0",
   "Language": "csharp",
   "Website": "https://github.com/booyuan-git/PowerToys-Run-SmartBrowserSearch",
   "ExecuteFileName": "Community.PowerToys.Run.Plugin.SmartBrowserSearch.dll",

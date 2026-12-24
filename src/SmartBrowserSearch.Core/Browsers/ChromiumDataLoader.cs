@@ -5,7 +5,7 @@ namespace SmartBrowserSearch.Core.Browsers;
 
 public sealed record ChromiumProfileInfo(string DirectoryPath, string DisplayName, IReadOnlyCollection<string> Aliases);
 
-public sealed record LoadedBrowserData(List<BrowserEntry> Entries, List<PredictionEntry> Predictions);
+public sealed record LoadedBrowserData(List<BrowserEntry> Entries, List<PredictionEntry> Predictions, FaviconCache? Favicons = null);
 
 public static class ChromiumDataLoader
 {
@@ -85,10 +85,13 @@ public static class ChromiumDataLoader
         string? browserName = null,
         string? selectedProfileName = null,
         bool includeHistory = true,
-        bool includeBookmarks = true)
+        bool includeBookmarks = true,
+        bool loadFavicons = false,
+        string? faviconCacheDir = null)
     {
         List<BrowserEntry> entries = [];
         List<PredictionEntry> predictions = [];
+        FaviconCache? favicons = loadFavicons ? new FaviconCache() : null;
 
         List<ChromiumProfileInfo> profiles = DiscoverProfiles(userDataDir);
         IEnumerable<ChromiumProfileInfo> targetProfiles = profiles;
@@ -116,8 +119,15 @@ public static class ChromiumDataLoader
                 string bookmarksPath = Path.Join(profile.DirectoryPath, "Bookmarks");
                 entries.AddRange(ChromiumBookmarksReader.ReadFromFile(bookmarksPath, profile.DisplayName, browserName));
             }
+
+            if (favicons is not null && !string.IsNullOrWhiteSpace(faviconCacheDir))
+            {
+                string faviconsPath = Path.Join(profile.DirectoryPath, "Favicons");
+                FaviconCache profileFavicons = ChromiumFaviconReader.LoadFavicons(faviconsPath, faviconCacheDir);
+                favicons.MergeFrom(profileFavicons);
+            }
         }
 
-        return new LoadedBrowserData(entries, predictions);
+        return new LoadedBrowserData(entries, predictions, favicons);
     }
 }

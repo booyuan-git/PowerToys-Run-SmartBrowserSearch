@@ -26,11 +26,14 @@ public sealed class Main : IPlugin, ISettingProvider, IContextMenu, IReloadable
     private const string ExtraIgnoredQueryParamsKey = "ExtraIgnoredQueryParams";
     private const string BookmarkBonusKey = "BookmarkBonus";
     private const string GlobalScoreBoostKey = "GlobalScoreBoost";
+    private const string ShowFaviconsKey = "ShowFavicons";
 
     private PluginInitContext? _context;
     private SearchEngine? _searchEngine;
+    private FaviconCache? _favicons;
     private string? _selectedProfileName;
     private SearchOptions _options = new();
+    private bool _showFavicons = true;
     private long _lastReloadTickCount = -300L;
     private string _iconPath = "Images\\SmartBrowserSearch.dark.png";
 
@@ -99,6 +102,14 @@ public sealed class Main : IPlugin, ISettingProvider, IContextMenu, IReloadable
             DisplayDescription = "Optional score offset to rank browser results higher or lower in global PowerToys Run queries.",
             PluginOptionType = PluginAdditionalOption.AdditionalOptionType.Numberbox,
             NumberValue = 0
+        },
+        new()
+        {
+            Key = ShowFaviconsKey,
+            DisplayLabel = "Show website favicons",
+            DisplayDescription = "Display each website's cached favicon from the browser instead of the generic browser icon.",
+            PluginOptionType = PluginAdditionalOption.AdditionalOptionType.Checkbox,
+            Value = true
         }
     ];
 
@@ -144,6 +155,8 @@ public sealed class Main : IPlugin, ISettingProvider, IContextMenu, IReloadable
             ExtraIgnoredQueryParams = ParseCsv(opts.FirstOrDefault(x => x.Key == ExtraIgnoredQueryParamsKey)?.TextValue)
         };
 
+        _showFavicons = opts.FirstOrDefault(x => x.Key == ShowFaviconsKey)?.Value ?? true;
+
         string? profileText = opts.FirstOrDefault(x => x.Key == BrowserProfileKey)?.TextValue;
         _selectedProfileName = string.IsNullOrWhiteSpace(profileText) ? null : profileText.Trim();
     }
@@ -159,12 +172,14 @@ public sealed class Main : IPlugin, ISettingProvider, IContextMenu, IReloadable
         List<ScoredEntry> matches = _searchEngine.Search(query.Search);
         List<Result> results = new(matches.Count);
 
+        string defaultIcon = !string.IsNullOrWhiteSpace(BrowserInfo.IconPath) ? BrowserInfo.IconPath : _iconPath;
+
         foreach (ScoredEntry match in matches)
         {
             BrowserEntry entry = match.Entry;
             string title = string.IsNullOrWhiteSpace(entry.Title) ? entry.Url : entry.Title;
             string subtitle = FormatSubtitle(entry);
-            string icoPath = !string.IsNullOrWhiteSpace(BrowserInfo.IconPath) ? BrowserInfo.IconPath : _iconPath;
+            string icoPath = (_showFavicons ? _favicons?.Resolve(entry.Url) : null) ?? defaultIcon;
 
             results.Add(new Result
             {
@@ -245,15 +260,20 @@ public sealed class Main : IPlugin, ISettingProvider, IContextMenu, IReloadable
                 return;
             }
 
+            string faviconCacheDir = Path.Combine(localAppData, "SmartBrowserSearch", "Favicons");
+
             LoadedBrowserData data = ChromiumDataLoader.Load(
                 userDataDir,
                 browserName: BrowserInfo.Name,
                 selectedProfileName: _selectedProfileName,
                 includeHistory: _options.IncludeHistory,
-                includeBookmarks: _options.IncludeBookmarks);
+                includeBookmarks: _options.IncludeBookmarks,
+                loadFavicons: _showFavicons,
+                faviconCacheDir: faviconCacheDir);
 
+            _favicons = data.Favicons;
             _searchEngine = new SearchEngine(data.Entries, data.Predictions, _options);
-            Log.Info($"Loaded {_searchEngine.EntryCount} deduplicated entries from '{BrowserInfo.Name}'.", typeof(Main));
+            Log.Info($"Loaded {_searchEngine.EntryCount} deduplicated entries and {_favicons?.Count ?? 0} favicons from '{BrowserInfo.Name}'.", typeof(Main));
         }
         catch (Exception ex)
         {
