@@ -3,7 +3,7 @@
   "ActionKeyword": "bs",
   "IsGlobal": true,
   "Name": "Smart Browser Search",
-  "Author": "booyuan-git",
+  "Author": "booyuan",
   "Version": "1.1.0",
   "Language": "csharp",
   "Website": "https://github.com/booyuan-git/PowerToys-Run-SmartBrowserSearch",
