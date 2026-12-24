@@ -8,7 +8,7 @@ internal sealed partial class SmartBrowserSearchFallbackItem : FallbackCommandIt
     private static readonly IconInfo DefaultGlobeIcon = new("\uE774");
 
     public SmartBrowserSearchFallbackItem()
-        : base(new NoOpCommand(), "Smart Browser Search")
+        : base("Smart Browser Search", "com.booyuangit.smartbrowsersearch.fallback")
     {
         Title = string.Empty;
         Subtitle = string.Empty;
