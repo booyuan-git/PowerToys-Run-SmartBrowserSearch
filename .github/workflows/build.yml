@@ -40,14 +40,31 @@ jobs:
           dotnet publish src/Community.PowerToys.Run.Plugin.SmartBrowserSearch/Community.PowerToys.Run.Plugin.SmartBrowserSearch.csproj `
             -c Release -p:Platform=${{ matrix.platform }} -o $out
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          # Remove Windows SDK projection DLLs provided by host PowerToys if emitted
-          Remove-Item "$out/Microsoft.Windows.SDK.NET.dll" -ErrorAction SilentlyContinue
-          Remove-Item "$out/WinRT.Runtime.dll" -ErrorAction SilentlyContinue
+          # Explicitly strip PowerToys host DLLs so the plugin binds to the user's installed PowerToys version
+          $hostPatterns = @(
+            "Wox.Plugin.*",
+            "Wox.Infrastructure.*",
+            "PowerToys.Common.UI.*",
+            "PowerToys.ManagedCommon.*",
+            "PowerToys.Settings.UI.Lib.*",
+            "Microsoft.Windows.SDK.NET.*",
+            "WinRT.Runtime.*",
+            "*.pdb"
+          )
+          foreach ($pattern in $hostPatterns) {
+            Remove-Item "$out/$pattern" -Force -ErrorAction SilentlyContinue
+          }
+          # Keep only the native SQLite runtime matching the target Windows architecture
+          $keepRid = "win-$("${{ matrix.platform }}".ToLower())"
+          if (Test-Path "$out/runtimes") {
+            Get-ChildItem "$out/runtimes" -Directory | Where-Object { $_.Name -ne $keepRid } | Remove-Item -Recurse -Force
+          }
           # Package ready-to-install zip
           $version = (Get-Content src/Community.PowerToys.Run.Plugin.SmartBrowserSearch/plugin.json | ConvertFrom-Json).Version
           $zipName = "SmartBrowserSearch-$version-${{ matrix.platform }}.zip"
           Compress-Archive -Path $out -DestinationPath "./$zipName" -Force
           Write-Host "Packaged $zipName"
+          Get-ChildItem $out -Recurse | Select-Object -ExpandProperty FullName
 
       - name: Upload Artifact (${{ matrix.platform }})
         uses: actions/upload-artifact@v4

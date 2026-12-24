@@ -17,9 +17,27 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="0.97.0" ExcludeAssets="runtime" />
+    <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="0.97.0" PrivateAssets="all" ExcludeAssets="runtime;contentFiles;analyzers;buildTransitive" />
     <ProjectReference Include="..\SmartBrowserSearch.Core\SmartBrowserSearch.Core.csproj" />
   </ItemGroup>
+
+  <Target Name="RemoveHostAssemblies" AfterTargets="Build;Publish">
+    <PropertyGroup>
+      <_CleanupDir>$(OutDir)</_CleanupDir>
+      <_CleanupDir Condition="'$(PublishDir)' != '' And Exists('$(PublishDir)')">$(PublishDir)</_CleanupDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_HostFiles Include="$(_CleanupDir)Wox.Plugin.*" />
+      <_HostFiles Include="$(_CleanupDir)Wox.Infrastructure.*" />
+      <_HostFiles Include="$(_CleanupDir)PowerToys.Common.UI.*" />
+      <_HostFiles Include="$(_CleanupDir)PowerToys.ManagedCommon.*" />
+      <_HostFiles Include="$(_CleanupDir)PowerToys.Settings.UI.Lib.*" />
+      <_HostFiles Include="$(_CleanupDir)Microsoft.Windows.SDK.NET.*" />
+      <_HostFiles Include="$(_CleanupDir)WinRT.Runtime.*" />
+      <_HostFiles Include="$(_CleanupDir)*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(_HostFiles)" />
+  </Target>
 
   <ItemGroup>
     <None Update="plugin.json">

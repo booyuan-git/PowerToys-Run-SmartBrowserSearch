@@ -16,8 +16,23 @@ if (Test-Path $out) {
 
 dotnet publish $csproj -c Release -p:Platform=$Platform -o $out
 
-Remove-Item "$out\Microsoft.Windows.SDK.NET.dll" -ErrorAction SilentlyContinue
-Remove-Item "$out\WinRT.Runtime.dll" -ErrorAction SilentlyContinue
+$hostPatterns = @(
+    "Wox.Plugin.*",
+    "Wox.Infrastructure.*",
+    "PowerToys.Common.UI.*",
+    "PowerToys.ManagedCommon.*",
+    "PowerToys.Settings.UI.Lib.*",
+    "Microsoft.Windows.SDK.NET.*",
+    "WinRT.Runtime.*",
+    "*.pdb"
+)
+foreach ($pattern in $hostPatterns) {
+    Remove-Item "$out\$pattern" -Force -ErrorAction SilentlyContinue
+}
+$keepRid = "win-$($Platform.ToLower())"
+if (Test-Path "$out\runtimes") {
+    Get-ChildItem "$out\runtimes" -Directory | Where-Object { $_.Name -ne $keepRid } | Remove-Item -Recurse -Force
+}
 
 if (-not $SkipRestart) {
     Get-Process PowerToys* -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
