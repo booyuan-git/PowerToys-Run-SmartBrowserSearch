@@ -95,11 +95,12 @@ jobs:
           MSIX_CERT_PASSWORD: ${{ secrets.MSIX_CERT_PASSWORD }}
         run: |
           $rid = "win-$("${{ matrix.platform }}".ToLower())"
-          $outDir = "./publish/cmdpal-${{ matrix.platform }}"
+          $outDir = Join-Path $PWD "publish\cmdpal-${{ matrix.platform }}"
+          New-Item -ItemType Directory -Path $outDir -Force | Out-Null
           dotnet build src/SmartBrowserSearch.CmdPal/SmartBrowserSearch.CmdPal.csproj `
             -c Release -p:Platform=${{ matrix.platform }} -r $rid `
             -p:GenerateAppxPackageOnBuild=true `
-            -p:AppxPackageDir="$outDir/"
+            -p:AppxPackageDir="$outDir\"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           $msixFiles = Get-ChildItem $outDir -Recurse -Filter "*.msix"
