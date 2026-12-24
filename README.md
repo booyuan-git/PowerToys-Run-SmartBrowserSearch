@@ -46,14 +46,15 @@ Download the latest packages from [Releases](https://github.com/booyuan-git/Powe
 
 Runs as an isolated out-of-process extension with both a top-level search page and a global fallback item in Command Palette.
 
-> **Note**: Because the CI `.msix` packages are unsigned, trust a self-signed certificate (matching `CN=booyuan-git`) before installing, or register unpacked via Windows Developer Mode.
+> **Note**: Because the CI `.msix` packages are unsigned, trust a self-signed certificate whose `Subject` matches `Identity/@Publisher` in `src/SmartBrowserSearch.CmdPal/Package.appxmanifest` (currently `CN=booyuan-git`), or register unpacked via Windows Developer Mode.
 
 - **Option A — Self-signed MSIX install**:
   1. Generate and trust a self-signed certificate once (Administrator PowerShell):
      ```powershell
-     .\scripts\New-DevCert.ps1 -Subject "CN=booyuan-git"
+     .\scripts\New-DevCert.ps1 -Subject "CN=<Identity-Publisher>"
      Import-Certificate -FilePath ".\certs\SmartBrowserSearch.cer" -CertStoreLocation Cert:\LocalMachine\Root
      ```
+     *(Replace `<Identity-Publisher>` with the `Publisher` value in `Package.appxmanifest`, e.g., `booyuan-git` for the prebuilt CI package.)*
   2. Download `SmartBrowserSearch-CmdPal-x64.msix` (or `ARM64`), sign it with `signtool`, and double-click to install:
      ```powershell
      $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe |

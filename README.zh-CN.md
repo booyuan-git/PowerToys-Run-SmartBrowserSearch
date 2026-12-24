@@ -46,14 +46,15 @@ Google Chrome（含 Beta / Dev / Canary）、Microsoft Edge（含 Beta / Dev / C
 
 以独立进程方式运行，在命令面板中同时提供独立搜索页与全局回退推荐（Fallback）。
 
-> **说明**：CI 生成的 `.msix` 未经过商业签名，安装前需信任自签名证书（`CN=booyuan-git`），或在开发者模式下使用散包注册。
+> **说明**：CI 生成的 `.msix` 未经过商业签名，安装前需信任自签名证书（证书 `Subject` 须与 `src/SmartBrowserSearch.CmdPal/Package.appxmanifest` 中的 `Identity/@Publisher` 保持一致），或在开发者模式下使用散包注册。
 
 - **方式一：自签名 MSIX 安装**：
   1. 首次在**管理员 PowerShell** 中生成并信任自签名证书：
      ```powershell
-     .\scripts\New-DevCert.ps1 -Subject "CN=booyuan-git"
+     .\scripts\New-DevCert.ps1 -Subject "CN=<Identity-Publisher>"
      Import-Certificate -FilePath ".\certs\SmartBrowserSearch.cer" -CertStoreLocation Cert:\LocalMachine\Root
      ```
+     *（将 `<Identity-Publisher>` 替换为 `Package.appxmanifest` 中的 `Publisher` 值；若直接使用 CI 预构建包，则填 `booyuan-git`。）*
   2. 下载 `SmartBrowserSearch-CmdPal-x64.msix`（或 `ARM64`），使用 `signtool` 签名后双击安装：
      ```powershell
      $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe |
